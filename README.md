@@ -91,8 +91,7 @@ godot --path . res://tests/showcase.tscn                              # five ble
 - Zombie motion on slopes is synthetic, there is no real capture of it.
 - Feet graze sharp step edges: the training terrain is smooth.
 - Fingers are not animated (the network does not predict them).
-- The first port (`assets/scripts/Character`, `DeepLearning`, `Libraries`, the Adam weights and the `Eigen` binaries) is
-  no longer used and is kept only for reference.
+- The first port (Unity's "Adam" weights and the native Eigen library) was removed; it is in the git history.
 
 ## 📚 Credits
 - [Holden, Komura, Saito: Phase-Functioned Neural Networks for Character Control](https://theorangeduck.com/page/phase-functioned-neural-networks-character-control). Its code, data and weights, from which ours derive, are free for **academic and non-commercial** use only.
