@@ -2,6 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <EnableDynamicLoading>true</EnableDynamicLoading>
+    <Optimize>true</Optimize>
     <RootNamespace>TPDeepLearning</RootNamespace>
   </PropertyGroup>
 </Project>
