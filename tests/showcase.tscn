@@ -1,0 +1,52 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://tests/Showcase.cs" id="2"]
+[ext_resource type="Script" path="res://assets/scripts/Pfnn/Terrain.cs" id="4"]
+[ext_resource type="Texture2D" uid="uid://cp5y7m6oo6n7a" path="res://assets/Sky_Day_BlueSky_Equirect.png" id="5"]
+
+[sub_resource type="PanoramaSkyMaterial" id="SkyMaterial"]
+panorama = ExtResource("5")
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+tonemap_mode = 2
+ssao_enabled = true
+
+[sub_resource type="Shader" id="GridShader"]
+code = "shader_type spatial;
+varying vec3 world;
+void vertex() { world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	vec2 g = (0.5 - abs(fract(world.xz) - 0.5)) / fwidth(world.xz);
+	float line = 1.0 - min(min(g.x, g.y), 1.0);
+	float check = mod(floor(world.x) + floor(world.z), 2.0);
+	ALBEDO = mix(vec3(0.075, 0.085, 0.07), vec3(0.10, 0.11, 0.09), check) * (1.0 - 0.5 * line);
+	ROUGHNESS = 0.95;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="Grid"]
+shader = SubResource("GridShader")
+
+[node name="Showcase" type="Node3D"]
+script = ExtResource("2")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.7, 0.45, 0)
+light_energy = 2.6
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Terrain" type="StaticBody3D" parent="."]
+script = ExtResource("4")
+Material = SubResource("Grid")
+FlatRadius = 60.0
+
+[node name="Camera" type="Camera3D" parent="."]
+fov = 50.0

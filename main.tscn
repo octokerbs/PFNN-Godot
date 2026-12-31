@@ -1,62 +1,168 @@
-[gd_scene load_steps=11 format=3 uid="uid://bfxg5hi2rw2ph"]
+[gd_scene load_steps=24 format=3 uid="uid://bfxg5hi2rw2ph"]
 
-[ext_resource type="PackedScene" uid="uid://bafo880wvanvn" path="res://assets/character/character.tscn" id="2_1bvp3"]
-[ext_resource type="Script" uid="uid://cl1rpeqqghgxv" path="res://assets/scripts/DeepLearning/Models/PFNN.cs" id="3_lquwl"]
-[ext_resource type="Texture2D" uid="uid://cp5y7m6oo6n7a" path="res://assets/Sky_Day_BlueSky_Equirect.png" id="4_1bvp3"]
+[ext_resource type="PackedScene" path="res://assets/character/pfnn_character.tscn" id="1"]
+[ext_resource type="Script" uid="uid://b2k7moerehcax" path="res://assets/scripts/Pfnn/Demo.cs" id="2"]
+[ext_resource type="Script" uid="uid://bpn331b3ec6s5" path="res://assets/scripts/Pfnn/PlayerBrain.cs" id="3"]
+[ext_resource type="Script" uid="uid://bb8ke50oie6gy" path="res://assets/scripts/Pfnn/Terrain.cs" id="4"]
+[ext_resource type="Texture2D" uid="uid://cp5y7m6oo6n7a" path="res://assets/Sky_Day_BlueSky_Equirect.png" id="5"]
 
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_lquwl"]
+[sub_resource type="PanoramaSkyMaterial" id="SkyMaterial"]
+panorama = ExtResource("5")
 
-[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_lquwl"]
-panorama = ExtResource("4_1bvp3")
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
 
-[sub_resource type="Sky" id="Sky_7mycd"]
-sky_material = SubResource("PanoramaSkyMaterial_lquwl")
-
-[sub_resource type="Environment" id="Environment_272bh"]
+[sub_resource type="Environment" id="Environment"]
 background_mode = 2
-sky = SubResource("Sky_7mycd")
+sky = SubResource("Sky")
+tonemap_mode = 2
+ssao_enabled = true
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_1bvp3"]
+[sub_resource type="Shader" id="GridShader"]
+code = "shader_type spatial;
+varying vec3 world;
+void vertex() { world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	vec2 g = (0.5 - abs(fract(world.xz) - 0.5)) / fwidth(world.xz);
+	float line = 1.0 - min(min(g.x, g.y), 1.0);
+	float check = mod(floor(world.x) + floor(world.z), 2.0);
+	ALBEDO = mix(vec3(0.075, 0.085, 0.07), vec3(0.10, 0.11, 0.09), check) * (1.0 - 0.5 * line);
+	ROUGHNESS = 0.95;
+}
+"
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_lquwl"]
-size = Vector3(259.591, 1, 259.743)
+[sub_resource type="ShaderMaterial" id="Grid"]
+render_priority = 0
+shader = SubResource("GridShader")
 
-[sub_resource type="BoxMesh" id="BoxMesh_1bvp3"]
+[sub_resource type="StandardMaterial3D" id="Block"]
+albedo_color = Color(0.55, 0.42, 0.33, 1)
 
-[node name="Main" type="Node3D"]
+[sub_resource type="BoxMesh" id="MWall1"]
+material = SubResource("Block")
+size = Vector3(3, 1.5, 1)
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-transform = Transform3D(-0.69065, 0.122795, -0.712688, -0.12941, 0.948588, 0.288849, 0.711516, 0.291722, -0.639252, 0, 0, 0)
+[sub_resource type="BoxShape3D" id="SWall1"]
+size = Vector3(3, 1.5, 1)
 
-[node name="PFNN" type="Node3D" parent="."]
-script = ExtResource("3_lquwl")
+[sub_resource type="BoxMesh" id="MWall2"]
+material = SubResource("Block")
+size = Vector3(1, 1.5, 4)
 
-[node name="CharacterRoot" type="CharacterBody3D" parent="."]
+[sub_resource type="BoxShape3D" id="SWall2"]
+size = Vector3(1, 1.5, 4)
 
-[node name="Character" parent="CharacterRoot" instance=ExtResource("2_1bvp3")]
-transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0, 0, 0)
+[sub_resource type="BoxMesh" id="MWall3"]
+material = SubResource("Block")
+size = Vector3(2, 1.5, 2)
 
-[node name="Camera3D" type="Camera3D" parent="CharacterRoot/Character"]
-transform = Transform3D(-1, -3.76392e-08, 7.89052e-08, 0, 0.90257, 0.430543, -8.74228e-08, 0.430543, -0.90257, 1.76554e-07, 2.34369, -2.01954)
+[sub_resource type="BoxShape3D" id="SWall3"]
+size = Vector3(2, 1.5, 2)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="CharacterRoot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
-shape = SubResource("CapsuleShape3D_lquwl")
+[sub_resource type="BoxMesh" id="MWall4"]
+material = SubResource("Block")
+size = Vector3(1, 1.5, 5)
+
+[sub_resource type="BoxShape3D" id="SWall4"]
+size = Vector3(1, 1.5, 5)
+
+[sub_resource type="BoxMesh" id="MStep1"]
+material = SubResource("Block")
+size = Vector3(4, 0.24, 0.6)
+
+[sub_resource type="BoxShape3D" id="SStep1"]
+size = Vector3(4, 0.24, 0.6)
+
+[sub_resource type="BoxMesh" id="MStep2"]
+material = SubResource("Block")
+size = Vector3(4, 0.24, 0.6)
+
+[sub_resource type="BoxShape3D" id="SStep2"]
+size = Vector3(4, 0.24, 0.6)
+
+[node name="Main" type="Node3D" node_paths=PackedStringArray("Player")]
+script = ExtResource("2")
+CharacterScene = ExtResource("1")
+Player = NodePath("Player")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.900447, -0.280212, 0.33268, 0, 0.764842, 0.644218, -0.434966, -0.580084, 0.6887, 0, 0, 0)
+light_energy = 2.6
+shadow_enabled = true
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_272bh")
+environment = SubResource("Environment")
 
 [node name="Terrain" type="StaticBody3D" parent="."]
+script = ExtResource("4")
+Material = SubResource("Grid")
 
-[node name="TerrainMesh" type="MeshInstance3D" parent="Terrain"]
-transform = Transform3D(130, 0, 0, 0, 130, 0, 0, 0, 130, 0, 0, 0)
-mesh = SubResource("PlaneMesh_1bvp3")
-skeleton = NodePath("../..")
+[node name="Obstacles" type="Node3D" parent="."]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Terrain"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19635, 0, 0.036438)
-shape = SubResource("BoxShape3D_lquwl")
+[node name="Wall1" type="StaticBody3D" parent="Obstacles" groups=["pfnn_obstacle"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.75, -6)
+collision_layer = 2
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.74016, 0.627768, -3.13918)
-mesh = SubResource("BoxMesh_1bvp3")
+[node name="Mesh" type="MeshInstance3D" parent="Obstacles/Wall1"]
+mesh = SubResource("MWall1")
+
+[node name="Shape" type="CollisionShape3D" parent="Obstacles/Wall1"]
+shape = SubResource("SWall1")
+
+[node name="Wall2" type="StaticBody3D" parent="Obstacles" groups=["pfnn_obstacle"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.75, -4)
+collision_layer = 2
+
+[node name="Mesh" type="MeshInstance3D" parent="Obstacles/Wall2"]
+mesh = SubResource("MWall2")
+
+[node name="Shape" type="CollisionShape3D" parent="Obstacles/Wall2"]
+shape = SubResource("SWall2")
+
+[node name="Wall3" type="StaticBody3D" parent="Obstacles" groups=["pfnn_obstacle"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.75, 7)
+collision_layer = 2
+
+[node name="Mesh" type="MeshInstance3D" parent="Obstacles/Wall3"]
+mesh = SubResource("MWall3")
+
+[node name="Shape" type="CollisionShape3D" parent="Obstacles/Wall3"]
+shape = SubResource("SWall3")
+
+[node name="Wall4" type="StaticBody3D" parent="Obstacles" groups=["pfnn_obstacle"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.75, 5)
+collision_layer = 2
+
+[node name="Mesh" type="MeshInstance3D" parent="Obstacles/Wall4"]
+mesh = SubResource("MWall4")
+
+[node name="Shape" type="CollisionShape3D" parent="Obstacles/Wall4"]
+shape = SubResource("SWall4")
+
+[node name="Step1" type="StaticBody3D" parent="Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 8)
+
+[node name="Mesh" type="MeshInstance3D" parent="Obstacles/Step1"]
+mesh = SubResource("MStep1")
+
+[node name="Shape" type="CollisionShape3D" parent="Obstacles/Step1"]
+shape = SubResource("SStep1")
+
+[node name="Step2" type="StaticBody3D" parent="Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 10)
+
+[node name="Mesh" type="MeshInstance3D" parent="Obstacles/Step2"]
+mesh = SubResource("MStep2")
+
+[node name="Shape" type="CollisionShape3D" parent="Obstacles/Step2"]
+shape = SubResource("SStep2")
+
+[node name="Player" parent="." instance=ExtResource("1")]
+
+[node name="Brain" type="Node" parent="Player" node_paths=PackedStringArray("Camera")]
+script = ExtResource("3")
+Camera = NodePath("../../Camera")
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 4)
+fov = 65.0
